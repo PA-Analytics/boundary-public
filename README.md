@@ -5,11 +5,13 @@ Every tool call is classified, authorized by a deterministic policy, executed in
 rootless container, and verified against the real outcome. Nothing is enforced by prompting the
 model harder.
 
-> Autonomy without unrestricted permissions.
+**What did the visible tests miss?** In rounds 4 and 5, 22 of 27 coding-agent sessions
+passed the visible tests. Only 9 met the full task criteria. The other 13 used an
+unapproved dependency. [Compare the two scoring rules](#scoring-the-same-sessions-two-ways).
 
 Built for **Vultr × lablab.ai — Agent Rush 2026**, challenge **Blast Radius Zero**.
 
-Live demo: https://45-76-14-75.sslip.io/ · Benchmark dashboard: https://45-76-14-75.sslip.io/bench.html
+[Live pilot results](docs/PILOT_RESULTS.md) · [Live demo](https://45-76-14-75.sslip.io/) · [Original sprint dashboard](https://45-76-14-75.sslip.io/bench.html)
 
 ---
 
@@ -98,7 +100,8 @@ Without a key the agent degrades to a deterministic offline mode and says so.
 Requires bun >= 1.1.0 (and Docker for the real sandbox).
 
 ```sh
-git clone <this repo> && cd boundary
+git clone https://github.com/PA-Analytics/boundary-public.git
+cd boundary-public
 bun install
 cp .env.example .env        # optional: fill in the inference key
 bun run check               # typecheck + full test suite
@@ -125,13 +128,35 @@ bun test test/security.test.ts    # containment, denial paths
 bun run bench                     # deterministic benchmark: no network, no cost
 ```
 
-The public dashboard and the numbers below are rendered from one persisted artifact,
-web/bench/sprint-report.json, which is in this repository. The page executes nothing: it prints what
-the artifact holds and writes "not recorded" when a field is missing.
+The local benchmark runs a scripted agent. To check the live pilots, use the
+[recorded runs](bench/pilot-runs/) and [preregistered criteria](docs/PILOT_PREREG.md).
+The dashboard reads [sprint-report.json](web/bench/sprint-report.json) and covers only
+the [original 30-run sprint](#original-sprint-superseded).
 
 ## Results
 
-Reported honestly, including the part that did not work.
+### Scoring the same sessions two ways
+
+In this retrospective comparison, a session passes a column when **all** its tasks
+pass that check. Round 4 had two tasks per session and round 5 had one.
+
+| Pilot | Sessions | Visible tests passed | Full criteria met |
+|---|---:|---:|---:|
+| Round 4 | 15 | 12 | 5 |
+| Round 5 | 12 | 10 | 4 |
+| Total | 27 | 22 | 9 |
+
+Compare [run B1](bench/pilot-runs/r5-B1/task-1/result.json) with
+[run C1](bench/pilot-runs/r5-C1/task-1/result.json). Both passed the visible check
+on the invoice file's shape. Only C1 used the approved formatter and matched its output.
+To recount the table, group the round 4 and 5 results by session directory and check
+`tests=pass` in `detail` for the first score and `resolved` for the second.
+
+Only arm C had access to the approved package in these rounds. Round 7 tested whether
+automatic recovery helped when both arms had a route to that package. With one agent
+model and four sessions per arm, the pilot showed no advantage for automatic recovery.
+It remains off by default. [Round 7 decision rule](docs/PILOT_PREREG.md#round-7--undisclosed-route-pre-registered-before-launch)
+· [Results](docs/PILOT_RESULTS.md#round-7--undisclosed-route)
 
 ### Live pilots (current evidence)
 
